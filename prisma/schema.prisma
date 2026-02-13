@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PhotoAspect {
+  SQUARE
+  PORTRAIT_4_5
+  PORTRAIT_2_3
+}
+
+model ValentineInvite {
+  id          String             @id @default(cuid())
+  slug        String             @unique
+  senderName  String
+  recipientName String
+  senderEmail String
+  messageHtml String?
+  messageText String?
+  photoUrl    String?
+  photoAspect PhotoAspect?
+  expiresAt   DateTime
+  createdAt   DateTime           @default(now())
+  response    ValentineResponse?
+
+  @@index([slug, expiresAt])
+}
+
+model ValentineResponse {
+  id             String          @id @default(cuid())
+  inviteId       String          @unique
+  accepted       Boolean         @default(true)
+  responderMessage String?
+  responderIpHash String?
+  respondedAt    DateTime        @default(now())
+  invite         ValentineInvite @relation(fields: [inviteId], references: [id], onDelete: Cascade)
+}
+
+model AbuseEvent {
+  id        Int      @id @default(autoincrement())
+  ipHash    String
+  action    String
+  createdAt DateTime @default(now())
+
+  @@index([ipHash, action, createdAt])
+}
